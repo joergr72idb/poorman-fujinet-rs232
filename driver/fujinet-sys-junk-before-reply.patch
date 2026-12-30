@@ -1,0 +1,112 @@
+diff --git a/sys/fujicom.c b/sys/fujicom.c
+index 79aa8cc..118a87b 100644
+--- a/sys/fujicom.c
++++ b/sys/fujicom.c
+@@ -8,6 +8,7 @@
+ #include "fujicom.h"
+ #include "portio.h"
+ #include <dos.h>
++#include <conio.h>
+ #include <string.h>
+ #include <strings.h>
+ #include <ctype.h>
+@@ -195,6 +196,21 @@ void packet_fail(fujibus_packet *packet, uint16_t rlen, const char *message, ...
+   return;
+ }
+ 
++/* The command is out: wait until its last bit has left, then drop what came
++ * meanwhile. No reply can have started yet, so it is noise (an echo of the
++ * command on the line). Left there it would pass for the start of the reply. */
++static void discard_echo(void)
++{
++  uint8_t idx;
++
++
++  while (!(inp(port_uart_base + 5) & 0x40)) /* LSR: transmitter empty */
++    ;
++  for (idx = 0; idx < 16 && (inp(port_uart_base + 5) & 0x01); idx++)
++    inp(port_uart_base);
++  return;
++}
++
+ void discard_input(void)
+ {
+   int rcv;
+@@ -265,7 +281,7 @@ bool fuji_bus_call(uint8_t device, uint8_t fuji_cmd, uint8_t fields,
+   uint8_t tries;
+   uint16_t ck1;
+   uint16_t rlen;
+-  uint16_t idx, numbytes;
++  uint16_t idx, numbytes, idle;
+   uint8_t *ptr = &fb_buffer[sizeof(fujibus_header)];
+ 
+   if (fuji_rom_mode)
+@@ -307,11 +323,16 @@ bool fuji_bus_call(uint8_t device, uint8_t fuji_cmd, uint8_t fields,
+     ck1 = fuji_calc_checksum(data, data_length, ck1);
+   fb_packet->header.checksum = ck1;
+ 
++  /* Nothing that came before this command belongs to its reply */
++  for (idle = 0; idle < 1024 && port_getc_timeout(0) >= 0; idle++)
++    ;
++
+   port_putc(SLIP_END);
+   port_putbuf_slip(fb_buffer, idx + sizeof(fb_packet->header));
+   if (data)
+     port_putbuf_slip(data, data_length);
+   port_putc(SLIP_END);
++  discard_echo();
+ 
+   fb_packet->data = reply;
+   for (tries = 0; ; tries++) {
+@@ -320,8 +341,15 @@ bool fuji_bus_call(uint8_t device, uint8_t fuji_cmd, uint8_t fields,
+                                  fuji_cmd == FUJICMD_COPY_FILE ? TIMEOUT_COPY : TIMEOUT_SLOW,
+                                  TIMEOUT_GAP);
+     code = reply_check(device, rlen);
+-    if (code > 0)
++    if (code > 0) {
++      /* A reply that fills the buffers ends before its closing END is read.
++       * Take it now: left there, the next call would see it as the start of
++       * its reply, and noise that comes while the command goes out (an echo
++       * on the line) as that reply's bytes. */
++      if (rlen == sizeof(fb_packet->header) + reply_length)
++        port_getc_timeout(TIMEOUT);
+       break;
++    }
+     /* Drop whatever is left of a bad reply before asking again */
+     discard_input();
+     if (!code || tries == MAX_RETRIES)
+@@ -339,6 +367,7 @@ bool fuji_bus_call(uint8_t device, uint8_t fuji_cmd, uint8_t fields,
+     port_putc(SLIP_END);
+     port_putbuf_slip(fb_buffer, sizeof(fujibus_header));
+     port_putc(SLIP_END);
++    discard_echo();
+   }
+ 
+   fuji_bus_call_rlen = rlen - sizeof(fujibus_header);
+diff --git a/sys/port_getbuf_slip_dual.asm b/sys/port_getbuf_slip_dual.asm
+index fef76af..8d9f65e 100644
+--- a/sys/port_getbuf_slip_dual.asm
++++ b/sys/port_getbuf_slip_dual.asm
+@@ -146,17 +146,17 @@ _port_getbuf_slip_dual PROC NEAR
+ 	mov	ax, BIOS_DATA_SEG
+ 	mov	es, ax
+ 
+-	; Phase 1: Sync to frame - discard until SLIP_END. Only the first byte
+-	; gets the long wait: once anything has come, the rest of the frame
+-	; comes back to back, or not at all (the head of a reply lost on the
+-	; line: don't wait the whole command timeout for an END that won't come)
++	; Phase 1: Sync to frame - discard until SLIP_END. This keeps the long
++	; wait: what came may be noise from before the reply, and the reply may
++	; take its time (a disk block from the network). A reply that lost its
++	; head still has its closing END, which ends this phase
+ 	mov	si, es:[BIOS_TICK_OFFSET]
+ 	SLIPD_WAIT_CHAR slipd_done, SLIPD_PARAM_TIMEOUT
+ 	cmp	al, SLIP_END
+ 	je	slipd_skip_end_first
+ slipd_sync:
+ 	mov	si, es:[BIOS_TICK_OFFSET]
+-	SLIPD_WAIT_CHAR slipd_done, SLIPD_PARAM_GAP
++	SLIPD_WAIT_CHAR slipd_done, SLIPD_PARAM_TIMEOUT
+ 	cmp	al, SLIP_END
+ 	jne	slipd_sync
+ 

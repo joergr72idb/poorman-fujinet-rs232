@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1060" viewBox="0 0 1500 1060" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1500" height="1060" fill="#ffffff" stroke="none" rx="0" stroke-width="2"/>
+<text x="40" y="52" font-size="30" fill="#222" text-anchor="start" font-weight="bold">Serial FujiNet: Freenove ESP32-S3 and MAX3232 module</text>
+<text x="40" y="84" font-size="19" fill="#555" text-anchor="start" font-weight="normal">Unplug the USB cable first. Connect the four wires. Check them. Then plug in.</text>
+<rect x="235" y="150" width="160" height="62" fill="#111" stroke="#111" rx="4" stroke-width="2"/>
+<path d="M255 193 v-28 h20 v24 h20 v-24 h20 v24 h20 v-24 h22 v28" fill="none" stroke="#999" stroke-width="4"/>
+<rect x="190" y="205" width="250" height="655" fill="#1b1f24" stroke="#000" rx="10" stroke-width="2"/>
+<rect x="258" y="220" width="114" height="215" fill="#c9ccd1" stroke="#999" rx="4" stroke-width="2"/>
+<text x="315.0" y="320" font-size="19" fill="#333" text-anchor="middle" font-weight="bold">ESP32-S3</text>
+<text x="315.0" y="347" font-size="16" fill="#333" text-anchor="middle" font-weight="normal">N16R8</text>
+<text x="315.0" y="535" font-size="20" fill="#fff" text-anchor="middle" font-weight="bold">FREENOVE</text>
+<rect x="252" y="805" width="54" height="72" fill="#9aa0a6" stroke="#666" rx="5" stroke-width="2"/>
+<text x="279" y="837" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">USB</text>
+<rect x="318" y="805" width="54" height="72" fill="#9aa0a6" stroke="#666" rx="5" stroke-width="2"/>
+<text x="345" y="837" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">USB</text>
+<text x="315.0" y="139" font-size="15" fill="#777" text-anchor="middle" font-weight="normal">antenna at the top</text>
+<rect x="905" y="330" width="270" height="320" fill="#1c5fa8" stroke="#0e3a6b" rx="10" stroke-width="2"/>
+<rect x="1015" y="445" width="88" height="90" fill="#111" stroke="#000" rx="4" stroke-width="2"/>
+<text x="1059" y="486" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold">MAX</text>
+<text x="1059" y="507" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold">3232</text>
+<text x="1040" y="314" font-size="20" fill="#222" text-anchor="middle" font-weight="bold">MAX3232 module</text>
+<path d="M1175 375 h62 l14 14 v202 l-14 14 h-62 z" fill="#c4c8cd" stroke="#666" stroke-width="3"/>
+<circle cx="1199" cy="418" r="7" fill="#222"/>
+<circle cx="1199" cy="454" r="7" fill="#222"/>
+<circle cx="1199" cy="490" r="7" fill="#222"/>
+<circle cx="1199" cy="526" r="7" fill="#222"/>
+<circle cx="1199" cy="562" r="7" fill="#222"/>
+<circle cx="1227" cy="436" r="7" fill="#222"/>
+<circle cx="1227" cy="472" r="7" fill="#222"/>
+<circle cx="1227" cy="508" r="7" fill="#222"/>
+<circle cx="1227" cy="544" r="7" fill="#222"/>
+<text x="1223" y="675" font-size="16" fill="#222" text-anchor="middle" font-weight="normal">DB9, female</text>
+<path d="M1253 490 h52" stroke="#555" stroke-width="10"/><path d="M1297 474 l24 16 l-24 16 z" fill="#555"/>
+<rect x="1330" y="370" width="140" height="170" fill="#26282c" stroke="#000" rx="8" stroke-width="2"/>
+<rect x="1345" y="385" width="110" height="85" fill="#9fc3d9" stroke="#000" rx="3" stroke-width="2"/>
+<rect x="1345" y="488" width="110" height="34" fill="#44474d" stroke="#000" rx="3" stroke-width="2"/>
+<text x="1400" y="566" font-size="18" fill="#222" text-anchor="middle" font-weight="bold">ThinkPad</text>
+<text x="1400" y="590" font-size="14" fill="#555" text-anchor="middle" font-weight="normal">serial port (COM1)</text>
+<path d="M208 237 H115 V118 H790 V385 H923" fill="none" stroke="#fff" stroke-width="15"/><path d="M208 237 H115 V118 H790 V385 H923" fill="none" stroke="#d32020" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M422 826 H830 V595 H923" fill="none" stroke="#fff" stroke-width="15"/><path d="M422 826 H830 V595 H923" fill="none" stroke="#222222" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M422 702 H590 V455 H923" fill="none" stroke="#fff" stroke-width="15"/><path d="M422 702 H590 V455 H923" fill="none" stroke="#1565d8" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M422 361 H700 V525 H923" fill="none" stroke="#fff" stroke-width="15"/><path d="M422 361 H700 V525 H923" fill="none" stroke="#118a3e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="208" cy="237" r="10" fill="#d32020" stroke="#fff" stroke-width="3"/>
+<text x="224" y="242" font-size="16" fill="#fff" text-anchor="start" font-weight="bold">3V3</text>
+<circle cx="208" cy="268" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="273" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">EN</text>
+<circle cx="208" cy="299" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="304" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">4</text>
+<circle cx="208" cy="330" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="335" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">5</text>
+<circle cx="208" cy="361" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="366" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">6</text>
+<circle cx="208" cy="392" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="397" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">7</text>
+<circle cx="208" cy="423" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="428" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">15</text>
+<circle cx="208" cy="454" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="459" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">16</text>
+<circle cx="208" cy="485" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="490" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">17</text>
+<circle cx="208" cy="516" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="521" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">18</text>
+<circle cx="208" cy="547" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="552" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">8</text>
+<circle cx="208" cy="578" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="583" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">3</text>
+<circle cx="208" cy="609" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="614" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">46</text>
+<circle cx="208" cy="640" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="645" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">9</text>
+<circle cx="208" cy="671" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="676" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">10</text>
+<circle cx="208" cy="702" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="707" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">11</text>
+<circle cx="208" cy="733" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="738" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">12</text>
+<circle cx="208" cy="764" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="769" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">13</text>
+<circle cx="208" cy="795" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="800" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">14</text>
+<circle cx="208" cy="826" r="6" fill="#ff9d00" stroke="#d8b24a" stroke-width="3"/>
+<text x="224" y="831" font-size="14" fill="#fff" text-anchor="start" font-weight="normal">5V</text>
+<circle cx="422" cy="237" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="242" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">TX</text>
+<circle cx="422" cy="268" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="273" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">RX</text>
+<circle cx="422" cy="299" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="304" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">1</text>
+<circle cx="422" cy="330" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="335" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">2</text>
+<circle cx="422" cy="361" r="10" fill="#118a3e" stroke="#fff" stroke-width="3"/>
+<text x="406" y="366" font-size="16" fill="#fff" text-anchor="end" font-weight="bold">42</text>
+<circle cx="422" cy="392" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="397" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">41</text>
+<circle cx="422" cy="423" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="428" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">40</text>
+<circle cx="422" cy="454" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="459" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">39</text>
+<circle cx="422" cy="485" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="490" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">38</text>
+<circle cx="422" cy="516" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="521" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">37</text>
+<circle cx="422" cy="547" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="552" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">36</text>
+<circle cx="422" cy="578" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="583" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">35</text>
+<circle cx="422" cy="609" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="614" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">0</text>
+<circle cx="422" cy="640" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="645" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">45</text>
+<circle cx="422" cy="671" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="676" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">48</text>
+<circle cx="422" cy="702" r="10" fill="#1565d8" stroke="#fff" stroke-width="3"/>
+<text x="406" y="707" font-size="16" fill="#fff" text-anchor="end" font-weight="bold">47</text>
+<circle cx="422" cy="733" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="738" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">21</text>
+<circle cx="422" cy="764" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="769" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">20</text>
+<circle cx="422" cy="795" r="6" fill="#fff" stroke="#d8b24a" stroke-width="3"/>
+<text x="406" y="800" font-size="14" fill="#fff" text-anchor="end" font-weight="normal">19</text>
+<circle cx="422" cy="826" r="10" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="406" y="831" font-size="16" fill="#fff" text-anchor="end" font-weight="bold">GND</text>
+<circle cx="923" cy="385" r="10" fill="#d32020" stroke="#fff" stroke-width="3"/>
+<text x="941" y="391" font-size="18" fill="#fff" text-anchor="start" font-weight="bold">VCC</text>
+<circle cx="923" cy="455" r="10" fill="#1565d8" stroke="#fff" stroke-width="3"/>
+<text x="941" y="461" font-size="18" fill="#fff" text-anchor="start" font-weight="bold">RXD</text>
+<circle cx="923" cy="525" r="10" fill="#118a3e" stroke="#fff" stroke-width="3"/>
+<text x="941" y="531" font-size="18" fill="#fff" text-anchor="start" font-weight="bold">TXD</text>
+<circle cx="923" cy="595" r="10" fill="#222222" stroke="#fff" stroke-width="3"/>
+<text x="941" y="601" font-size="18" fill="#fff" text-anchor="start" font-weight="bold">GND</text>
+<rect x="420" y="104" width="130" height="28" fill="#fff" stroke="#d32020" rx="6" stroke-width="2"/>
+<text x="485.0" y="124" font-size="16" fill="#d32020" text-anchor="middle" font-weight="bold">3V3 to VCC</text>
+<rect x="476" y="347" width="112" height="28" fill="#fff" stroke="#118a3e" rx="6" stroke-width="2"/>
+<text x="532.0" y="367" font-size="16" fill="#118a3e" text-anchor="middle" font-weight="bold">42 to TXD</text>
+<rect x="476" y="688" width="112" height="28" fill="#fff" stroke="#1565d8" rx="6" stroke-width="2"/>
+<text x="532.0" y="708" font-size="16" fill="#1565d8" text-anchor="middle" font-weight="bold">47 to RXD</text>
+<rect x="560" y="812" width="130" height="28" fill="#fff" stroke="#222222" rx="6" stroke-width="2"/>
+<text x="625.0" y="832" font-size="16" fill="#222222" text-anchor="middle" font-weight="bold">GND to GND</text>
+<path d="M194 826 H150" stroke="#ff9d00" stroke-width="3" stroke-dasharray="6 5"/>
+<rect x="18" y="792" width="132" height="68" fill="#fff3dd" stroke="#ff9d00" rx="8" stroke-width="2"/>
+<text x="84" y="819" font-size="20" fill="#b35c00" text-anchor="middle" font-weight="bold">5V</text>
+<text x="84" y="844" font-size="16" fill="#b35c00" text-anchor="middle" font-weight="bold">leave empty!</text>
+<rect x="480" y="875" width="980" height="150" fill="#f5f7fa" stroke="#c9d1db" rx="10" stroke-width="2"/>
+<text x="505" y="908" font-size="18" fill="#222" text-anchor="start" font-weight="bold">Good to know</text>
+<text x="505" y="938" font-size="17" fill="#222" text-anchor="start" font-weight="normal">Check the names printed on your module: their order can be another one than here.</text>
+<text x="505" y="966" font-size="17" fill="#222" text-anchor="start" font-weight="normal">If nothing arrives later, swap the green and the blue wire (makers label TXD and RXD differently).</text>
+<text x="505" y="994" font-size="17" fill="#222" text-anchor="start" font-weight="normal">Safer: a resistor of about 1 kΩ in the green and in the blue wire. Pins 42 and 47: Freenove pinout.</text>
+<text x="315.0" y="905" font-size="15" fill="#777" text-anchor="middle" font-weight="normal">USB sockets at the bottom</text>
+</svg>

@@ -1,0 +1,152 @@
+diff --git a/build-platforms/platformio-fujinet-rs232-freenove.ini b/build-platforms/platformio-fujinet-rs232-freenove.ini
+new file mode 100644
+index 000000000..8f95a1a39
+--- /dev/null
++++ b/build-platforms/platformio-fujinet-rs232-freenove.ini
+@@ -0,0 +1,17 @@
++[fujinet]
++build_platform = BUILD_RS232
++build_bus      = rs232
++build_board    = fujinet-rs232-freenove
++
++; The RS232 FujiNet on a Freenove ESP32-S3-WROOM (CAM) board, N16R8, with a MAX3232 module.
++; 19200 baud from the start (the most some old machines can do); the setting [Serial] baud= still wins.
++[env:fujinet-rs232-freenove]
++platform = espressif32@${fujinet.esp32s3_platform_version}
++platform_packages = ${fujinet.esp32s3_platform_packages}
++board = esp32-s3-wroom-1-n16r8
++build_type = debug
++build_flags =
++    ${env.build_flags}
++    -D PINMAP_RS232_FREENOVE
++    -D CONFIG_DEFAULT_RS232_BAUD=19200
++board_build.cmake_extra_args = -D CONFIG_IDF_TARGET_ESP32S3=1
+diff --git a/include/pinmap.h b/include/pinmap.h
+index c98fd0c5f..979840e3c 100755
+--- a/include/pinmap.h
++++ b/include/pinmap.h
+@@ -25,6 +25,7 @@
+ #include "pinmap/lynx-s3.h"
+ #include "pinmap/rs232_rev0.h"
+ #include "pinmap/rs232_s3.h"
++#include "pinmap/rs232-freenove.h"
+ #include "pinmap/cx16.h"
+ #include "pinmap/rc2014spi_rev0.h"
+ #include "pinmap/heathkit_h89.h"
+diff --git a/include/pinmap/rs232-freenove.h b/include/pinmap/rs232-freenove.h
+new file mode 100644
+index 000000000..043919204
+--- /dev/null
++++ b/include/pinmap/rs232-freenove.h
+@@ -0,0 +1,44 @@
++#ifdef PINMAP_RS232_FREENOVE
++
++/* The RS232 FujiNet on a Freenove ESP32-S3-WROOM (CAM) board, N16R8, with a MAX3232 module.
++ * As rs232_s3.h, but clear of what the board has on it: the microSD slot (GPIO 38-41), the WS2812
++ * (GPIO 48), the camera (GPIO 4-13, 15-18) and the PSRAM (GPIO 35-37). */
++
++/* UART: the MAX3232 */
++#define PIN_UART1_RX            GPIO_NUM_47 // (IN) from the computer
++#define PIN_UART1_TX            GPIO_NUM_42 // (OUT) to the computer
++#define PIN_BUS_UART            UART_NUM_1
++
++/* The MAX3232's second pair, if the module has it */
++#define PIN_RS232_RTS           GPIO_NUM_14 // (IN) Request to Send
++#define PIN_RS232_CTS           GPIO_NUM_21 // (OUT) Clear to Send
++
++/* A MAX3232 has no more lines */
++#define PIN_RS232_RI            GPIO_NUM_NC
++#define PIN_RS232_DCD           GPIO_NUM_NC
++#define PIN_RS232_DTR           GPIO_NUM_NC
++#define PIN_RS232_DSR           GPIO_NUM_NC
++#define PIN_RS232_INVALID       GPIO_NUM_NC
++
++/* USB-UART: flashing and the log */
++#define PIN_UART0_RX            GPIO_NUM_44
++#define PIN_UART0_TX            GPIO_NUM_43
++
++/* The board's microSD slot, as fujiversal-rs232.h */
++#define PIN_CARD_DETECT         GPIO_NUM_NC
++#define PIN_CARD_DETECT_FIX     GPIO_NUM_NC
++#define PIN_SD_HOST_CS          GPIO_NUM_41
++#define PIN_SD_HOST_SCK         GPIO_NUM_39
++#define PIN_SD_HOST_MISO        GPIO_NUM_40
++#define PIN_SD_HOST_MOSI        GPIO_NUM_38
++
++/* The board's WS2812: white = WiFi up, orange flicker = bus */
++#define PIN_LED_STRIP           GPIO_NUM_48
++#define LED_STRIP_COUNT         1
++#define LED_STRIP_STATUS_LIGHT
++#define LED_BUS_FLICKER_US      30000
++
++/* No buttons, no plain LEDs, no speech pin. Not common.h: its defaults are the ESP32's pins (GPIO 25 does
++ * not exist here, 2, 4, 12 and 13 are the board's LED and camera) */
++
++#endif /* PINMAP_RS232_FREENOVE */
+diff --git a/lib/bus/rs232/rs232.cpp b/lib/bus/rs232/rs232.cpp
+index 1aa4b715c..61ca83006 100755
+--- a/lib/bus/rs232/rs232.cpp
++++ b/lib/bus/rs232/rs232.cpp
+@@ -124,6 +124,16 @@ void systemBus::_rs232_process_cmd()
+                  (uint8_t) tempFrame->device(), (uint8_t) tempFrame->command(),
+                  tempFrame->data() ? tempFrame->data()->size() : -1);
+ 
++    // Resend (0x05, any device): the host got the last reply damaged and wants the same bytes again.
++    // Running the command again instead could lose data (a network read has taken its bytes).
++    if ((uint8_t) tempFrame->command() == 0x05 && !tempFrame->data() && !_lastReply.empty())
++    {
++        Debug_printf("RESEND %d bytes\n", (int) _lastReply.size());
++        _port->write(_lastReply.data(), _lastReply.size());
++        fnLedManager.set(eLed::LED_BUS, false);
++        return;
++    }
++
+     _activePacket = tempFrame.get();
+     _activeDev = _daisyChain.deviceWithFujiID(tempFrame->device());
+     if (_activeDev != nullptr)
+@@ -356,6 +366,18 @@ success_is_true systemBus::writeFujiBusPacket(FujiBusPacket &packet)
+ {
+     ByteBuffer encoded = packet.serialize();
+     _port->write(encoded.data(), encoded.size());
++    _lastReply = encoded;
++#ifdef PINMAP_RS232_FREENOVE
++    // The reply's first bytes on the log, to compare with what the host got
++    std::string hex;
++    for (size_t i = 0; i < encoded.size() && i < 24; i++)
++    {
++        char h[4];
++        snprintf(h, sizeof(h), "%02x ", encoded[i]);
++        hex += h;
++    }
++    Debug_printf("TX %d: %s\n", (int) encoded.size(), hex.c_str());
++#endif
+ #ifdef DEBUG_RAW_PACKET
+     Debug_printv("Sent %d:\n%s", encoded.size(),
+                  util_hexdump(encoded.data(), encoded.size()).c_str());
+diff --git a/lib/bus/rs232/rs232.h b/lib/bus/rs232/rs232.h
+index 19f549d57..e693d4982 100755
+--- a/lib/bus/rs232/rs232.h
++++ b/lib/bus/rs232/rs232.h
+@@ -117,6 +117,7 @@ class systemBus : public SystemBusBase
+ private:
+     FujiBusPacket *_activePacket;
+     size_t _activePacketDataPosition;
++    ByteBuffer _lastReply; // as sent, for the resend command
+ 
+     int _command_frame_counter = 0;
+ 
+diff --git a/lib/config/fnConfig.h b/lib/config/fnConfig.h
+index e535b8706..29d5ec4c3 100755
+--- a/lib/config/fnConfig.h
++++ b/lib/config/fnConfig.h
+@@ -52,8 +52,10 @@
+ #endif
+ 
+ #ifdef BUILD_RS232
++#ifndef CONFIG_DEFAULT_RS232_BAUD
+ #define CONFIG_DEFAULT_RS232_BAUD 115200
+ #endif
++#endif
+ 
+ #define CONFIG_FILEBUFFSIZE 2048
+ 
