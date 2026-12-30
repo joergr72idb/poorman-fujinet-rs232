@@ -52,16 +52,19 @@ The password goes onto the board only. Your router then shows a new device; open
 mount disk images there and set the **Baud Rate** (19200 after flashing). Restart the board after changing it.
 After a restart the images have to be mounted again.
 
-The board logs at 460800 baud on the same USB socket. Opening that port restarts it.
+The board logs at 460800 baud on the same USB socket. **The log can contain the Wi-Fi password** (the firmware writes it there when
+the network is set from DOS): look through it before you post it anywhere. Opening that port restarts it.
 
 `firmware/build.sh` builds the firmware from source, if you want to change something.
 
 ## On the PC
 
 1. Switch the serial port on in the PC's setup. Without a port the driver says `Serial port is 8250` and hangs.
-2. Write `disk/fujinet-dos-quest.img` to a 1.44 MB floppy and boot from it (on Linux, `/dev/sdX` is the floppy drive, check it first:
-   `sudo dd if=disk/fujinet-dos-quest.img of=/dev/sdX bs=512 conv=fsync`).
+2. Write `disk/fujinet-dos.img` to a 1.44 MB floppy and boot from it (on Linux, `/dev/sdX` is the floppy drive, check it first:
+   `sudo dd if=disk/fujinet-dos.img of=/dev/sdX bs=512 conv=fsync`).
 3. In the boot menu choose the speed that is set on the web page: 1 = 115200, 2 = 19200.
+
+4. `WIFI` lists the networks, asks for the password and connects the FujiNet (instead of `tools/wifi.sh`, or to change the network later).
 
 The FujiNet's disk images are drives C: to J:. Or put the driver on your own disk, in `CONFIG.SYS`:
 
@@ -85,6 +88,7 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 - **Writing to the FujiNet's drives is not tested.** Don't try it with data you need.
 - **`flash.sh`, `wifi.sh` and `firmware/build.sh` in this form have not been run against a board yet.** My board got the same files with
   earlier versions of these scripts.
+- **`WIFI` has only been tested in an emulated PC** with a made-up list of networks, not on the real board yet.
 - **Why the echo happens is not known**, only what helps against it.
 - No handshake: a PC with a slow processor or a UART without FIFO (8250, 16450) may lose bytes at 115200 baud. Use 19200 there.
 - The changes are not part of the official FujiNet firmware or driver.
@@ -95,7 +99,7 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 |---|---|
 | `firmware/` | the patch (against fujinet-firmware 488e9f329), the finished files in `bin/`, `build.sh` |
 | `driver/` | the patch (against fujinet-rs232 590bdb9), the finished `FUJINET.SYS`, `build.sh` |
-| `tools/` | `flash.sh`, `wifi.sh`, and the line test `FNLINE.EXE` with its source |
+| `tools/` | `flash.sh`, `wifi.sh`, and for DOS `WIFI.EXE` and the line test `FNLINE.EXE`, with their sources |
 | `disk/` | the boot floppy, see [disk/README.md](disk/README.md) |
 | `docs/` | the story of the problem, the pictures |
 
