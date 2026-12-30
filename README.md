@@ -88,7 +88,7 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 - **Writing to the FujiNet's drives is not tested.** Don't try it with data you need.
 - **`flash.sh`, `wifi.sh` and `firmware/build.sh` in this form have not been run against a board yet.** My board got the same files with
   earlier versions of these scripts.
-- **`WIFI` has only been tested in an emulated PC** with a made-up list of networks, not on the real board yet.
+- **`WIFI` works on the ThinkPad** with the real board. Setting up a board that has never had a Wi-Fi network this way is not tested yet.
 - **Why the echo happens is not known**, only what helps against it.
 - No handshake: a PC with a slow processor or a UART without FIFO (8250, 16450) may lose bytes at 115200 baud. Use 19200 there.
 - The changes are not part of the official FujiNet firmware or driver.
