@@ -84,10 +84,10 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 
 ## Limitations
 
-- **One PC, one board, one module so far.** Reports from other machines are welcome.
+- **One PC, one board and one module on the serial port so far.** Reports from other machines are welcome.
 - **Writing to the FujiNet's drives is not tested.** Don't try it with data you need.
-- **`flash.sh`, `wifi.sh` and `firmware/build.sh` in this form have not been run against a board yet.** My board got the same files with
-  earlier versions of these scripts.
+- **`flash.sh` and `wifi.sh` are tested on Linux** (2026-12-31, on a second Freenove board): it starts, joins the Wi-Fi and shows its web
+  page. That board has not been connected to a PC's serial port. **`firmware/build.sh` in this form has not been run yet.**
 - **`WIFI` works on the ThinkPad** with the real board. Setting up a board that has never had a Wi-Fi network this way is not tested yet.
 - **Why the echo happens is not known**, only what helps against it.
 - No handshake: a PC with a slow processor or a UART without FIFO (8250, 16450) may lose bytes at 115200 baud. Use 19200 there.
