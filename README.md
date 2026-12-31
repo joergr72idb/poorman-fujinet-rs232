@@ -44,8 +44,15 @@ without a null modem cable. There is no handshake line. The board's microSD slot
 On Linux or macOS with Python 3 (tried on Linux only). Plug the cable into the board's USB socket marked UART or COM:
 
 ```sh
-tools/flash.sh /dev/ttyACM0     # overwrites everything on the board
+tools/flash.sh /dev/ttyACM0     # overwrites the firmware and the file system
 tools/wifi.sh /dev/ttyACM0      # asks for the Wi-Fi name and password, 2.4 GHz only
+```
+
+`flash.sh` does not delete everything: the `nvs` and `update` areas and what lies behind the firmware stay, and old settings can still be
+in there. To empty the whole board, before you give it away for example, run this after `flash.sh` has fetched esptool (not tried here):
+
+```sh
+build/venv-flash/bin/esptool.py --chip esp32s3 --port /dev/ttyACM0 erase_flash     # deletes everything, the firmware too
 ```
 
 The password goes onto the board only. Your router then shows a new device; open its address in a browser for the FujiNet's web page:

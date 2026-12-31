@@ -1,6 +1,7 @@
 #!/bin/bash
 # The finished firmware (firmware/bin/) onto the Freenove board, over its USB socket marked UART or COM.
-# Everything that was on the board is overwritten. Afterwards: tools/wifi.sh.
+# Overwrites bootloader, partition table, firmware and file system. The nvs and update areas and what lies behind
+# the firmware stay, so old settings can survive: see "Install the firmware" in the README. Afterwards: tools/wifi.sh.
 #
 #   tools/flash.sh [PORT]       PORT defaults to /dev/ttyACM0 (macOS: /dev/cu.usbmodem...)
 set -e
