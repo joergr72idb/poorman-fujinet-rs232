@@ -21,7 +21,8 @@ It ran for the first time on 2026-12-30, on an IBM ThinkPad 390E with FreeDOS. T
 
 ## Parts
 
-- **Freenove ESP32-S3-WROOM (CAM) board, N16R8** (16 MB flash, 8 MB PSRAM). Another ESP32-S3 board needs its own pin map.
+- **Freenove ESP32-S3-WROOM (CAM) board, N16R8** (16 MB flash, 8 MB PSRAM). Or **another ESP32-S3 N16R8 board** (a DevKit, for example)
+  wired as the official FujiNet RS232 S3 board: see [Other ESP32-S3 boards](#other-esp32-s3-boards). Any other pin map needs its own build.
 - **MAX3232 module with a female DB9 socket** and four pins: VCC, GND, TXD, RXD. It must be a MAX**3**232 (3.3 V), not a MAX232 (5 V).
 - Four jumper wires, a USB cable (it also powers the board).
 
@@ -39,9 +40,30 @@ It ran for the first time on 2026-12-30, on an IBM ThinkPad 390E with FreeDOS. T
 Makers label TXD and RXD differently. If nothing arrives, swap these two wires. The socket goes straight onto the PC's serial port,
 without a null modem cable. There is no handshake line. The board's microSD slot and LED keep their pins (SD card not tried).
 
+### Other ESP32-S3 boards
+
+`firmware/bin-s3/` uses the pin map of the official FujiNet RS232 S3 board (`rs232_s3.h`), with the same patch (resend, 19200 baud):
+
+| ESP32-S3 | |
+|---|---|
+| GPIO 42 | MAX3232 TXD |
+| GPIO 41 | MAX3232 RXD |
+| GPIO 21, 13, 11, 10 | SD card SCK, MISO, MOSI, CS |
+| GPIO 14 | Wi-Fi LED, optional |
+
+3V3 and GND as above. The map also names GPIO 4, 5, 6, 7, 15, 16 and 18 for handshake lines a four-pin MAX3232 module does not have;
+keep them free. Unlike the official board, the safe-reset button (GPIO 39) and the SD card detect (GPIO 9) are switched off: on a bare
+board these pins float and made the FujiNet reboot at random. The SD card is mounted at start; after changing it, restart the board.
+
+Flash with `tools/flash.sh /dev/ttyACM0 s3`. Tested on an ESP32-S3 DevKit board, N16R8 (2027-01-01): Wi-Fi, web page, SD card and the
+serial port work. Not yet with a DOS PC.
+
+If an RGB LED on the board stays lit (blue, for example) after flashing, the program that was on it before left it on: unplug the
+board once. This firmware does not use that LED.
+
 ## Install the firmware
 
-On Linux or macOS with Python 3 (tried on Linux only). Plug the cable into the board's USB socket marked UART or COM:
+On Linux or macOS with Python 3. Plug the cable into the board's USB socket marked UART or COM:
 
 ```sh
 tools/flash.sh /dev/ttyACM0     # overwrites the firmware and the file system
@@ -62,7 +84,7 @@ After a restart the images have to be mounted again.
 The board logs at 460800 baud on the same USB socket. **The log can contain the Wi-Fi password** (the firmware writes it there when
 the network is set from DOS): look through it before you post it anywhere. Opening that port restarts it.
 
-`firmware/build.sh` builds the firmware from source, if you want to change something.
+`firmware/build.sh` builds the firmware from source, if you want to change something (`firmware/build.sh s3` for `bin-s3/`).
 
 ## On the PC
 
@@ -94,7 +116,9 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 - **One PC, one board and one module on the serial port so far.** Reports from other machines are welcome.
 - **Writing to the FujiNet's drives is not tested.** Don't try it with data you need.
 - **`flash.sh` and `wifi.sh` are tested on Linux** (2026-12-31, on a second Freenove board): it starts, joins the Wi-Fi and shows its web
-  page. That board has not been connected to a PC's serial port. **`firmware/build.sh` in this form has not been run yet.**
+  page. That board has not been connected to a PC's serial port. `firmware/build.sh s3`, `flash.sh … s3` and `wifi.sh` are
+  tested on macOS (2027-01-01) with a DevKit, see [Other ESP32-S3 boards](#other-esp32-s3-boards). `firmware/build.sh` for the
+  Freenove has not been run in this form.
 - **`WIFI` works on the ThinkPad** with the real board. Setting up a board that has never had a Wi-Fi network this way is not tested yet.
 - **Why the echo happens is not known**, only what helps against it.
 - No handshake: a PC with a slow processor or a UART without FIFO (8250, 16450) may lose bytes at 115200 baud. Use 19200 there.
@@ -104,7 +128,7 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 
 | Folder | |
 |---|---|
-| `firmware/` | the patch (against fujinet-firmware 488e9f329), the finished files in `bin/`, `build.sh` |
+| `firmware/` | the patch (against fujinet-firmware 488e9f329), the finished files in `bin/` (Freenove) and `bin-s3/`, `build.sh` |
 | `driver/` | the patch (against fujinet-rs232 590bdb9), the finished `FUJINET.SYS`, `build.sh` |
 | `tools/` | `flash.sh`, `wifi.sh`, and for DOS `WIFI.EXE` and the line test `FNLINE.EXE`, with their sources |
 | `disk/` | the boot floppy, see [disk/README.md](disk/README.md) |
