@@ -1,6 +1,6 @@
 diff --git a/build-platforms/platformio-fujinet-rs232-freenove.ini b/build-platforms/platformio-fujinet-rs232-freenove.ini
 new file mode 100644
-index 000000000..8f95a1a39
+index 000000000..cc2c1e63b
 --- /dev/null
 +++ b/build-platforms/platformio-fujinet-rs232-freenove.ini
 @@ -0,0 +1,17 @@
@@ -21,14 +21,43 @@ index 000000000..8f95a1a39
 +    -D PINMAP_RS232_FREENOVE
 +    -D CONFIG_DEFAULT_RS232_BAUD=19200
 +board_build.cmake_extra_args = -D CONFIG_IDF_TARGET_ESP32S3=1
+diff --git a/build-platforms/platformio-fujinet-rs232-s3-poorman.ini b/build-platforms/platformio-fujinet-rs232-s3-poorman.ini
+new file mode 100644
+index 000000000..16aa6c87a
+--- /dev/null
++++ b/build-platforms/platformio-fujinet-rs232-s3-poorman.ini
+@@ -0,0 +1,22 @@
++[fujinet]
++build_platform = BUILD_RS232
++build_bus      = rs232
++build_board    = fujinet-rs232-s3-poorman
++
++; The RS232 FujiNet on an ESP32-S3 board, N16R8, wired as the official FujiNet RS232 S3 board (rs232_s3.h):
++; UART TX 42, RX 41, SD card SCK 21, MISO 13, MOSI 11, CS 10. With a MAX3232 module.
++; As fujinet-rs232-s3, plus the resend command and the log of each reply (RS232_TX_LOG). Without the safe-reset
++; button and the SD card detect, which float on a bare board (RS232_S3_POORMAN, see rs232-s3-poorman.h).
++; 19200 baud from the start (the most some old machines can do); the setting [Serial] baud= still wins.
++[env:fujinet-rs232-s3-poorman]
++platform = espressif32@${fujinet.esp32s3_platform_version}
++platform_packages = ${fujinet.esp32s3_platform_packages}
++board = esp32-s3-wroom-1-n16r8
++build_type = debug
++build_flags =
++    ${env.build_flags}
++    -D PINMAP_RS232_S3
++    -D RS232_S3_POORMAN
++    -D RS232_TX_LOG
++    -D CONFIG_DEFAULT_RS232_BAUD=19200
++board_build.cmake_extra_args = -D CONFIG_IDF_TARGET_ESP32S3=1
 diff --git a/include/pinmap.h b/include/pinmap.h
-index c98fd0c5f..979840e3c 100755
+index c98fd0c5f..a91980bb5 100755
 --- a/include/pinmap.h
 +++ b/include/pinmap.h
-@@ -25,6 +25,7 @@
+@@ -25,6 +25,8 @@
  #include "pinmap/lynx-s3.h"
  #include "pinmap/rs232_rev0.h"
  #include "pinmap/rs232_s3.h"
++#include "pinmap/rs232-s3-poorman.h"
 +#include "pinmap/rs232-freenove.h"
  #include "pinmap/cx16.h"
  #include "pinmap/rc2014spi_rev0.h"
@@ -83,8 +112,31 @@ index 000000000..043919204
 + * not exist here, 2, 4, 12 and 13 are the board's LED and camera) */
 +
 +#endif /* PINMAP_RS232_FREENOVE */
+diff --git a/include/pinmap/rs232-s3-poorman.h b/include/pinmap/rs232-s3-poorman.h
+new file mode 100644
+index 000000000..8a70d493c
+--- /dev/null
++++ b/include/pinmap/rs232-s3-poorman.h
+@@ -0,0 +1,17 @@
++#if defined(PINMAP_RS232_S3) && defined(RS232_S3_POORMAN)
++
++/* The official FujiNet RS232 S3 pin map (rs232_s3.h) on a bare ESP32-S3 board, a DevKit for example.
++ * The official board has pull resistors on the safe-reset button (GPIO 39) and the SD card detect (GPIO 9),
++ * which the firmware reads without its own pull. On a bare board both pins float: a stray "short press"
++ * reboots the FujiNet, and a stray edge on card detect reads as "card ejected" and reboots it too.
++ * Both are switched off here; the SD card is still mounted at start. */
++
++#undef PIN_BUTTON_C
++#define PIN_BUTTON_C            GPIO_NUM_NC
++
++#undef PIN_CARD_DETECT
++#define PIN_CARD_DETECT         GPIO_NUM_NC
++#undef PIN_CARD_DETECT_FIX
++#define PIN_CARD_DETECT_FIX     GPIO_NUM_NC
++
++#endif /* RS232_S3_POORMAN */
 diff --git a/lib/bus/rs232/rs232.cpp b/lib/bus/rs232/rs232.cpp
-index 1aa4b715c..61ca83006 100755
+index 1aa4b715c..1a4dec9c9 100755
 --- a/lib/bus/rs232/rs232.cpp
 +++ b/lib/bus/rs232/rs232.cpp
 @@ -124,6 +124,16 @@ void systemBus::_rs232_process_cmd()
@@ -109,7 +161,7 @@ index 1aa4b715c..61ca83006 100755
      ByteBuffer encoded = packet.serialize();
      _port->write(encoded.data(), encoded.size());
 +    _lastReply = encoded;
-+#ifdef PINMAP_RS232_FREENOVE
++#if defined(PINMAP_RS232_FREENOVE) || defined(RS232_TX_LOG)
 +    // The reply's first bytes on the log, to compare with what the host got
 +    std::string hex;
 +    for (size_t i = 0; i < encoded.size() && i < 24; i++)
@@ -150,3 +202,17 @@ index e535b8706..29d5ec4c3 100755
  
  #define CONFIG_FILEBUFFSIZE 2048
  
+diff --git a/lib/hardware/fnSystem.cpp b/lib/hardware/fnSystem.cpp
+index 02624d467..caa9f1403 100755
+--- a/lib/hardware/fnSystem.cpp
++++ b/lib/hardware/fnSystem.cpp
+@@ -1236,7 +1236,8 @@ void SystemManager::check_hardware_ver()
+ #if CONFIG_IDF_TARGET_ESP32S3
+     _hardware_version = 2;
+     safe_reset_gpio = PIN_BUTTON_C;
+-    setup_card_detect((gpio_num_t)PIN_CARD_DETECT); // enable SD card detect
++    if (PIN_CARD_DETECT != GPIO_NUM_NC)
++        setup_card_detect((gpio_num_t)PIN_CARD_DETECT); // enable SD card detect
+ #else
+     _hardware_version = 1;
+     safe_reset_gpio = PIN_BUTTON_C;
