@@ -42,7 +42,8 @@ without a null modem cable. There is no handshake line. The board's microSD slot
 
 ### Other ESP32-S3 boards
 
-`firmware/bin-s3/` uses the pin map of the official FujiNet RS232 S3 board (`rs232_s3.h`), with the same patch (resend, 19200 baud):
+`firmware/bin-s3/` uses the pin map of the official FujiNet RS232 S3 board (`rs232_s3.h`), with the same patch (resend, 19200 baud,
+JSON fix):
 
 | ESP32-S3 | |
 |---|---|
@@ -111,6 +112,15 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 
 `tools/FNLINE.EXE` shows whether your PC does the same.
 
+## JSON apps
+
+DOS programs built with fujinet-lib 4.x (`weather.exe`, for example) switch the FujiNet's parser to JSON with the mode in the first
+of two parameters. Firmware 488e9f329 reads only the second, gets "no parser" and answers every parse with an error. The patch carries
+the upstream fix (fujinet-firmware #2591, 2026-12-05). Tested under DOS 6.22 on the DevKit board (2027-01-02).
+
+A parse error can still come from the server: no connection, or an answer that is not JSON (an error page, for example). The FujiNet's
+log on its USB socket shows which.
+
 ## Limitations
 
 - **One PC, one board and one module on the serial port so far.** Reports from other machines are welcome.
@@ -118,7 +128,7 @@ skip these bytes. The whole story, with the measurements: **[docs/the-problem.md
 - **`flash.sh` and `wifi.sh` are tested on Linux** (2026-12-31, on a second Freenove board): it starts, joins the Wi-Fi and shows its web
   page. That board has not been connected to a PC's serial port. `firmware/build.sh s3`, `flash.sh … s3` and `wifi.sh` are
   tested on macOS (2027-01-01) with a DevKit, see [Other ESP32-S3 boards](#other-esp32-s3-boards). `firmware/build.sh` for the
-  Freenove has not been run in this form.
+  Freenove has built `bin/` (2027-01-02); that build has not been flashed yet.
 - **`WIFI` works on the ThinkPad** with the real board. Setting up a board that has never had a Wi-Fi network this way is not tested yet.
 - **Why the echo happens is not known**, only what helps against it.
 - No handshake: a PC with a slow processor or a UART without FIFO (8250, 16450) may lose bytes at 115200 baud. Use 19200 there.

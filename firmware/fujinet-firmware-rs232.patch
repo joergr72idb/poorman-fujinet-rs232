@@ -49,6 +49,18 @@ index 000000000..16aa6c87a
 +    -D RS232_TX_LOG
 +    -D CONFIG_DEFAULT_RS232_BAUD=19200
 +board_build.cmake_extra_args = -D CONFIG_IDF_TARGET_ESP32S3=1
+diff --git a/fujinet_pc.cmake b/fujinet_pc.cmake
+index 4a8aba5b4..1ee748e1b 100644
+--- a/fujinet_pc.cmake
++++ b/fujinet_pc.cmake
+@@ -498,7 +498,6 @@ if(FUJINET_TARGET STREQUAL "COCO")
+     lib/device/drivewire/printer.h lib/device/drivewire/printer.cpp
+     lib/device/drivewire/printerlist.h lib/device/drivewire/printerlist.cpp
+     lib/device/drivewire/drivewireClock.h lib/device/drivewire/drivewireClock.cpp
+-    lib/device/drivewire/drivewireNetwork.h lib/device/drivewire/drivewireNetwork.cpp
+ 
+     )
+ endif()
 diff --git a/include/pinmap.h b/include/pinmap.h
 index c98fd0c5f..a91980bb5 100755
 --- a/include/pinmap.h
@@ -135,6 +147,33 @@ index 000000000..8a70d493c
 +#define PIN_CARD_DETECT_FIX     GPIO_NUM_NC
 +
 +#endif /* RS232_S3_POORMAN */
+diff --git a/lib/bus/drivewire/drivewire.cpp b/lib/bus/drivewire/drivewire.cpp
+index 5bff5d1e1..dcd02d2b0 100644
+--- a/lib/bus/drivewire/drivewire.cpp
++++ b/lib/bus/drivewire/drivewire.cpp
+@@ -4,7 +4,7 @@
+ #include "drivewire/drivewireFuji.h"
+ #include "drivewire/drivewireClock.h"
+ #include "drivewire/cpm.h"
+-#include "drivewire/drivewireNetwork.h"
++#include "NDevice.h"
+ #include "fnWiFi.h"
+ #include "led.h"
+ #include "debug.h"
+diff --git a/lib/bus/drivewire/drivewire.h b/lib/bus/drivewire/drivewire.h
+index 5e4328e84..c9ca35352 100644
+--- a/lib/bus/drivewire/drivewire.h
++++ b/lib/bus/drivewire/drivewire.h
+@@ -79,7 +79,8 @@ class drivewirePrinter;   // Printer device
+ class drivewireDisk;      // See if you can guess what kind of device it is
+ class fujiDevice;
+ 
+-class drivewireNetwork;
++class NDevice;
++using drivewireNetwork = NDevice;
+ 
+ class drivewireDevice
+ {
 diff --git a/lib/bus/rs232/rs232.cpp b/lib/bus/rs232/rs232.cpp
 index 1aa4b715c..1a4dec9c9 100755
 --- a/lib/bus/rs232/rs232.cpp
@@ -202,6 +241,105 @@ index e535b8706..29d5ec4c3 100755
  
  #define CONFIG_FILEBUFFSIZE 2048
  
+diff --git a/lib/device/NDevice/NDevice.cpp b/lib/device/NDevice/NDevice.cpp
+index 0c9db7b87..738447c1f 100644
+--- a/lib/device/NDevice/NDevice.cpp
++++ b/lib/device/NDevice/NDevice.cpp
+@@ -538,7 +538,7 @@ void NDevice::fujidev_set_parser(const FUJI_COMMAND_PACKET &packet)
+ {
+     SYSTEM_BUS.transaction_accept(TRANS_STATE::NO_GET);
+ 
+-    parserMode_t mode = param_cast<parserMode_t>(packet, 1);
++    parserMode_t mode = param_cast<parserMode_t>(packet, parser_mode_param_index(packet));
+     if (fujicore_set_parser(mode).is_error())
+         SYSTEM_BUS.transaction_error();
+     else
+diff --git a/lib/device/NDevice/NDevice.h b/lib/device/NDevice/NDevice.h
+index 060b2b868..01a98d63b 100644
+--- a/lib/device/NDevice/NDevice.h
++++ b/lib/device/NDevice/NDevice.h
+@@ -122,6 +122,8 @@ protected:
+         calling protocol->setDirLongWidth() at all. */
+     virtual int dir_long_width() const { return 0; }
+ 
++    virtual size_t parser_mode_param_index(const FUJI_COMMAND_PACKET &) const { return 0; }
++
+     void fujidev_open(const FUJI_COMMAND_PACKET &packet);
+     void fujidev_close(const FUJI_COMMAND_PACKET &packet);
+     virtual void fujidev_read(const FUJI_COMMAND_PACKET &packet);
+@@ -151,7 +153,7 @@ protected:
+ 
+     void fujidev_set_login(const FUJI_COMMAND_PACKET &packet);
+     void fujidev_set_password(const FUJI_COMMAND_PACKET &packet);
+-    virtual void fujidev_set_parser(const FUJI_COMMAND_PACKET &packet);
++    void fujidev_set_parser(const FUJI_COMMAND_PACKET &packet);
+     void fujidev_do_parse(const FUJI_COMMAND_PACKET &packet);
+     void fujidev_set_parameter(const FUJI_COMMAND_PACKET &packet);
+     void fujidev_set_eol(const FUJI_COMMAND_PACKET &packet);
+diff --git a/lib/device/iwm/iwmNetwork.cpp b/lib/device/iwm/iwmNetwork.cpp
+index 7f51c1eb7..9321d8e17 100644
+--- a/lib/device/iwm/iwmNetwork.cpp
++++ b/lib/device/iwm/iwmNetwork.cpp
+@@ -97,17 +97,4 @@ void iwmNetwork::iwm_read(const iwm_decoded_cmd_t &cmd)
+     SYSTEM_BUS.transaction_send(buffer);
+ }
+ 
+-// fujinet-lib 4.x sends only the mode byte, 5.x sends it twice.
+-void iwmNetwork::fujidev_set_parser(const FUJI_COMMAND_PACKET &packet)
+-{
+-    SYSTEM_BUS.transaction_accept(TRANS_STATE::NO_GET);
+-
+-    parserMode_t mode = param_cast<parserMode_t>(packet, 0);
+-
+-    if (fujicore_set_parser(mode).is_error())
+-        SYSTEM_BUS.transaction_error();
+-    else
+-        SYSTEM_BUS.transaction_success();
+-}
+-
+ #endif /* BUILD_APPLE */
+diff --git a/lib/device/iwm/iwmNetwork.h b/lib/device/iwm/iwmNetwork.h
+index 8a0227c40..187a1de8d 100644
+--- a/lib/device/iwm/iwmNetwork.h
++++ b/lib/device/iwm/iwmNetwork.h
+@@ -13,9 +13,6 @@ public:
+     void iwm_status(const iwm_decoded_cmd_t &cmd) override;
+     void iwm_read(const iwm_decoded_cmd_t &cmd) override;
+     void iwm_write(const iwm_decoded_cmd_t &cmd) override;
+-
+-protected:
+-    void fujidev_set_parser(const FUJI_COMMAND_PACKET &packet) override;
+ };
+ 
+ #endif /* IWMNETWORK_H */
+diff --git a/lib/device/rs232/rs232Network.h b/lib/device/rs232/rs232Network.h
+index 0b7af3dc2..2abcdf9bb 100644
+--- a/lib/device/rs232/rs232Network.h
++++ b/lib/device/rs232/rs232Network.h
+@@ -8,6 +8,10 @@ class rs232Network : public NDevice
+ protected:
+     void rs232_process(const FujiBusPacket &packet) override { NDevice::processCommand(packet); }
+     void fujidev_set_query(const FUJI_COMMAND_PACKET &packet) override;
++    // fujinet-rs232's ISS tracker sends (0, mode), fujinet-lib 4.x (mode, 0).
++    size_t parser_mode_param_index(const FUJI_COMMAND_PACKET &packet) const override {
++        return packet.paramCount() > 1 && packet.param(0) == 0 ? 1 : 0;
++    }
+ };
+ 
+ #endif /* RS232NETWORK_H */
+diff --git a/lib/device/sio/sioNetwork.h b/lib/device/sio/sioNetwork.h
+index 96e102315..cd638f56d 100644
+--- a/lib/device/sio/sioNetwork.h
++++ b/lib/device/sio/sioNetwork.h
+@@ -30,6 +30,8 @@ protected:
+     void fujidev_tell(const FUJI_COMMAND_PACKET &packet) override;
+     void fujidev_set_query(const FUJI_COMMAND_PACKET &packet) override;
+     void fujidev_read(const FUJI_COMMAND_PACKET &packet) override;
++    // XIO 252 puts the mode in aux2.
++    size_t parser_mode_param_index(const FUJI_COMMAND_PACKET &) const override { return 1; }
+ };
+ 
+ #endif /* SIONETWORK_H */
 diff --git a/lib/hardware/fnSystem.cpp b/lib/hardware/fnSystem.cpp
 index 02624d467..caa9f1403 100755
 --- a/lib/hardware/fnSystem.cpp
